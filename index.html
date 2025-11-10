@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinner Suggestions - Cuyahoga Falls</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amazon Ember', Arial, sans-serif;
+            background-color: #EAEDED;
+        }
+
+        /* Amazon-style Header */
+        .header {
+            background-color: #131921;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        .header-content {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #FF9900;
+            text-decoration: none;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-item {
+            color: white;
+            text-decoration: none;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            transition: border-color 0.2s;
+        }
+
+        .nav-item:hover {
+            border-color: white;
+        }
+
+        .delivery-location {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .delivery-location:hover {
+            border-color: white;
+        }
+
+        .location-text {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .location-main {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Sub header */
+        .sub-header {
+            background-color: #232F3E;
+            padding: 8px 20px;
+        }
+
+        .sub-header-content {
+            max-width: 1500px;
+            margin: 0 auto;
+            display: flex;
+            gap: 15px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .sub-nav-item {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+        }
+
+        .sub-nav-item:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1500px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .hero-section {
+            background: linear-gradient(180deg, #37475A 0%, #232F3E 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .hero-section h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .hero-section p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #DDD;
+        }
+
+        .suggestion-button {
+            background-color: #FF9900;
+            color: #131921;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .suggestion-button:hover {
+            background-color: #F7A200;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .suggestion-button:active {
+            transform: translateY(0);
+        }
+
+        /* Suggestion Card */
+        .suggestion-card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .suggestion-card.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .suggestion-card h2 {
+            color: #131921;
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #FF9900;
+            padding-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #DDD;
+            font-size: 16px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #565959;
+        }
+
+        .info-value {
+            color: #131921;
+        }
+
+        .action-buttons {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: #FF9900;
+            color: #131921;
+        }
+
+        .btn-primary:hover {
+            background-color: #F7A200;
+        }
+
+        .btn-secondary {
+            background-color: #FFF;
+            color: #131921;
+            border: 1px solid #DDD;
+        }
+
+        .btn-secondary:hover {
+            background-color: #F7F7F7;
+        }
+
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #131921;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .feature-card p {
+            color: #565959;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #232F3E;
+            color: white;
+            padding: 30px 20px;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #FF9900;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Map Container */
+        .map-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: none;
+            z-index: 1000;
+        }
+
+        .map-container.show {
+            display: block;
+            animation: slideInMap 0.5s ease-out;
+        }
+
+        @keyframes slideInMap {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .map-header {
+            background: #232F3E;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .map-header h3 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .close-map {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .close-map:hover {
+            color: #FF9900;
+        }
+
+        #map {
+            width: 100%;
+            height: 250px;
+        }
+
+        .map-info {
+            padding: 12px 15px;
+            background: #F7F7F7;
+            border-top: 1px solid #DDD;
+        }
+
+        .distance-info {
+            font-size: 14px;
+            color: #131921;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .map-legend {
+            font-size: 12px;
+            color: #565959;
+        }
+
+        .legend-item {
+            display: inline-block;
+            margin-right: 15px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .legend-dot.you {
+            background: #0066CC;
+        }
+
+        .legend-dot.restaurant {
+            background: #FF9900;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">DinnerFinder</a>
+            <div class="header-nav">
+                <div class="delivery-location">
+                    <span>📍</span>
+                    <div>
+                        <div class="location-text">Deliver to</div>
+                        <div class="location-main">Cuyahoga Falls, OH</div>
+                    </div>
+                </div>
+                <a href="#" class="nav-item">Account</a>
+                <a href="#" class="nav-item">Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sub Header -->
+    <div class="sub-header">
+        <div class="sub-header-content">
+            <a href="#" class="sub-nav-item">All</a>
+            <a href="#" class="sub-nav-item">Fast Food</a>
+            <a href="#" class="sub-nav-item">Italian</a>
+            <a href="#" class="sub-nav-item">Mexican</a>
+            <a href="#" class="sub-nav-item">Chinese</a>
+            <a href="#" class="sub-nav-item">Pizza</a>
+            <a href="#" class="sub-nav-item">Steakhouse</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <h1>What's for Dinner?</h1>
+            <p>Can't decide? Let us help you discover something delicious nearby!</p>
+            <button class="suggestion-button" onclick="getSuggestion()">Get Dinner Suggestion</button>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Finding the perfect dinner for you...</p>
+        </div>
+
+        <!-- Suggestion Card -->
+        <div class="suggestion-card" id="suggestionCard">
+            <h2 id="restaurantName">Restaurant Name</h2>
+            <div class="info-row">
+                <span class="info-label">Cuisine Type:</span>
+                <span class="info-value" id="cuisine">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Popular Dish:</span>
+                <span class="info-value" id="popularDish">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Price Range:</span>
+                <span class="info-value" id="priceRange">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Available on:</span>
+                <span class="info-value" id="delivery">-</span>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="orderNow()">Order Now</button>
+                <button class="btn btn-secondary" onclick="getSuggestion()">Get Another Suggestion</button>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🍕</div>
+                <h3>15+ Restaurants</h3>
+                <p>Choose from a wide variety of local restaurants and delivery options in Cuyahoga Falls area.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Quick Suggestions</h3>
+                <p>Get instant dinner recommendations with just one click. No more decision fatigue!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚚</div>
+                <h3>Delivery Options</h3>
+                <p>See which delivery services are available for each restaurant - DoorDash, Uber Eats, and more.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Price Information</h3>
+                <p>Know the price range before you order. Budget-friendly to premium options available.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 DinnerFinder - Cuyahoga Falls, Ohio</p>
+            <p>Find your perfect meal delivered to your door</p>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-container" id="mapContainer">
+        <div class="map-header">
+            <h3>Restaurant Location</h3>
+            <button class="close-map" onclick="closeMap()">&times;</button>
+        </div>
+        <div id="map"></div>
+        <div class="map-info">
+            <div class="distance-info" id="distanceInfo">Calculating distance...</div>
+            <div class="map-legend">
+                <span class="legend-item">
+                    <span class="legend-dot you"></span>You
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot restaurant"></span>Restaurant
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Restaurant data for Cuyahoga Falls, Ohio area
+        const restaurants = [
+            {
+                name: 'Olive Garden',
+                cuisine: 'Italian',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Fettuccine Alfredo',
+                price_range: '$15-25 per person',
+                order_url: 'https://www.doordash.com/store/olive-garden-cuyahoga-falls-23648/',
+                lat: 41.1156,
+                lng: -81.5234
+            },
+            {
+                name: 'Chipotle Mexican Grill',
+                cuisine: 'Mexican',
+                delivery: 'DoorDash, Uber Eats, Grubhub',
+                popular_dish: 'Burrito Bowl',
+                price_range: '$8-12 per person',
+                order_url: 'https://www.doordash.com/store/chipotle-mexican-grill-cuyahoga-falls-22106/',
+                lat: 41.1145,
+                lng: -81.5201
+            },
+            {
+                name: 'Buffalo Wild Wings',
+                cuisine: 'American',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Traditional Wings',
+                price_range: '$12-20 per person',
+                order_url: 'https://www.doordash.com/store/buffalo-wild-wings-cuyahoga-falls-22785/',
+                lat: 41.1178,
+                lng: -81.5189
+            },
+            {
+                name: 'Panera Bread',
+                cuisine: 'American/Bakery',
+                delivery: 'DoorDash, Grubhub',
+                popular_dish: 'Broccoli Cheddar Soup in Bread Bowl',
+                price_range: '$10-15 per person',
+                order_url: 'https://www.doordash.com/store/panera-bread-cuyahoga-falls-22891/',
+                lat: 41.1167,
+                lng: -81.5221
+            },
+            {
+                name: 'Texas Roadhouse',
+                cuisine: 'Steakhouse',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Ribeye Steak',
+                price_range: '$20-35 per person',
+                order_url: 'https://www.doordash.com/store/texas-roadhouse-cuyahoga-falls-22893/',
+                lat: 41.1125,
+                lng: -81.5198
+            },
+            {
+                name: 'Red Lobster',
+                cuisine: 'Seafood',
+                delivery: 'DoorDash',
+                popular_dish: 'Ultimate Feast',
+                price_range: '$25-40 per person',
+                order_url: 'https://www.doordash.com/store/red-lobster-cuyahoga-falls-22892/',
+                lat: 41.1142,
+                lng: -81.5214
+            },
+            {
+                name: 'Bob Evans',
+                cuisine: 'American',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Rise & Shine Breakfast',
+                price_range: '$10-15 per person',
+                order_url: 'https://www.doordash.com/store/bob-evans-cuyahoga-falls-22786/',
+                lat: 41.1134,
+                lng: -81.5223
+            },
+            {
+                name: "Applebee's",
+                cuisine: 'American',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Bourbon Street Chicken & Shrimp',
+                price_range: '$12-18 per person',
+                order_url: 'https://www.doordash.com/store/applebee-s-cuyahoga-falls-22784/',
+                lat: 41.1189,
+                lng: -81.5176
+            },
+            {
+                name: 'Taco Bell',
+                cuisine: 'Mexican Fast Food',
+                delivery: 'DoorDash, Uber Eats, Grubhub',
+                popular_dish: 'Crunchwrap Supreme',
+                price_range: '$6-10 per person',
+                order_url: 'https://www.doordash.com/store/taco-bell-cuyahoga-falls-22894/',
+                lat: 41.1201,
+                lng: -81.5165
+            },
+            {
+                name: 'Pizza Hut',
+                cuisine: 'Pizza',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Stuffed Crust Pizza',
+                price_range: '$12-18 per person',
+                order_url: 'https://www.doordash.com/store/pizza-hut-cuyahoga-falls-22889/',
+                lat: 41.1298,
+                lng: -81.4912
+            },
+            {
+                name: 'Panda Express',
+                cuisine: 'Chinese',
+                delivery: 'DoorDash, Uber Eats, Grubhub',
+                popular_dish: 'Orange Chicken',
+                price_range: '$8-12 per person',
+                order_url: 'https://www.doordash.com/store/panda-express-cuyahoga-falls-22888/',
+                lat: 41.1158,
+                lng: -81.5209
+            },
+            {
+                name: "Jimmy John's",
+                cuisine: 'Sandwiches',
+                delivery: 'DoorDash, Uber Eats, Grubhub',
+                popular_dish: 'Italian Night Club',
+                price_range: '$8-12 per person',
+                order_url: 'https://www.doordash.com/store/jimmy-john-s-cuyahoga-falls-22887/',
+                lat: 41.1223,
+                lng: -81.5143
+            },
+            {
+                name: 'Subway',
+                cuisine: 'Sandwiches',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Italian B.M.T.',
+                price_range: '$7-10 per person',
+                order_url: 'https://www.doordash.com/store/subway-cuyahoga-falls-22895/',
+                lat: 41.1245,
+                lng: -81.5089
+            },
+            {
+                name: "Arby's",
+                cuisine: 'Fast Food',
+                delivery: 'DoorDash, Uber Eats',
+                popular_dish: 'Roast Beef Sandwich',
+                price_range: '$7-11 per person',
+                order_url: 'https://www.doordash.com/store/arby-s-cuyahoga-falls-22785/',
+                lat: 41.1267,
+                lng: -81.5067
+            },
+            {
+                name: "Strickland's",
+                cuisine: 'American',
+                delivery: 'Local Delivery',
+                popular_dish: 'Frozen Custard',
+                price_range: '$5-10 per person',
+                order_url: 'https://www.stricklands.com/',
+                lat: 41.1289,
+                lng: -81.4856
+            }
+        ];
+
+        let currentOrderUrl = '';
+        let map = null;
+        let userLocation = null;
+        let restaurantData = null;
+
+        function getSuggestion() {
+            const loadingEl = document.getElementById('loading');
+            const cardEl = document.getElementById('suggestionCard');
+
+            // Hide card and show loading
+            cardEl.classList.remove('show');
+            loadingEl.style.display = 'block';
+
+            // Simulate loading for better UX
+            setTimeout(() => {
+                // Get random restaurant
+                const randomRestaurant = restaurants[Math.floor(Math.random() * restaurants.length)];
+
+                // Hide loading
+                loadingEl.style.display = 'none';
+
+                // Update card with data
+                document.getElementById('restaurantName').textContent = randomRestaurant.name;
+                document.getElementById('cuisine').textContent = randomRestaurant.cuisine;
+                document.getElementById('popularDish').textContent = randomRestaurant.popular_dish;
+                document.getElementById('priceRange').textContent = randomRestaurant.price_range;
+                document.getElementById('delivery').textContent = randomRestaurant.delivery;
+
+                // Store the order URL for the "Order Now" button
+                currentOrderUrl = randomRestaurant.order_url;
+
+                // Store restaurant data for map
+                restaurantData = randomRestaurant;
+
+                // Show card with animation
+                cardEl.classList.add('show');
+
+                // Show and initialize map
+                showMap();
+            }, 500);
+        }
+
+        function showMap() {
+            const mapContainer = document.getElementById('mapContainer');
+            mapContainer.classList.add('show');
+
+            // Get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        initializeMap();
+                    },
+                    error => {
+                        // Use Cuyahoga Falls center as default if geolocation fails
+                        userLocation = { lat: 41.1339, lng: -81.4846 };
+                        initializeMap();
+                        console.log('Using default location (Cuyahoga Falls center)');
+                    }
+                );
+            } else {
+                // Geolocation not supported, use default
+                userLocation = { lat: 41.1339, lng: -81.4846 };
+                initializeMap();
+            }
+        }
+
+        function initializeMap() {
+            // Clear existing map if any
+            if (map) {
+                map.remove();
+            }
+
+            // Create map centered between user and restaurant
+            const centerLat = (userLocation.lat + restaurantData.lat) / 2;
+            const centerLng = (userLocation.lng + restaurantData.lng) / 2;
+
+            map = L.map('map').setView([centerLat, centerLng], 13);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add user marker (blue)
+            L.circleMarker([userLocation.lat, userLocation.lng], {
+                color: '#0066CC',
+                fillColor: '#0066CC',
+                fillOpacity: 0.8,
+                radius: 8
+            }).addTo(map).bindPopup('You are here');
+
+            // Add restaurant marker (orange)
+            L.circleMarker([restaurantData.lat, restaurantData.lng], {
+                color: '#FF9900',
+                fillColor: '#FF9900',
+                fillOpacity: 0.8,
+                radius: 8
+            }).addTo(map).bindPopup(restaurantData.name);
+
+            // Draw line between locations
+            L.polyline([
+                [userLocation.lat, userLocation.lng],
+                [restaurantData.lat, restaurantData.lng]
+            ], {
+                color: '#565959',
+                weight: 2,
+                dashArray: '5, 5'
+            }).addTo(map);
+
+            // Calculate distance
+            const distance = calculateDistance(
+                userLocation.lat,
+                userLocation.lng,
+                restaurantData.lat,
+                restaurantData.lng
+            );
+
+            // Update distance info
+            document.getElementById('distanceInfo').textContent =
+                `Distance: ${distance.toFixed(2)} miles from you`;
+
+            // Fit bounds to show both markers
+            const bounds = L.latLngBounds(
+                [userLocation.lat, userLocation.lng],
+                [restaurantData.lat, restaurantData.lng]
+            );
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            // Haversine formula to calculate distance in miles
+            const R = 3959; // Radius of Earth in miles
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        function closeMap() {
+            document.getElementById('mapContainer').classList.remove('show');
+        }
+
+        function orderNow() {
+            if (currentOrderUrl) {
+                // Open the restaurant's DoorDash page in a new tab
+                window.open(currentOrderUrl, '_blank');
+            } else {
+                alert('Please get a suggestion first!');
+            }
+        }
+    </script>
+</body>
+</html>
